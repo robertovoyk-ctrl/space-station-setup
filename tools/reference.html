@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><script type="module">
+import { canvas, measure, diff, openRef } from './measure.js';
+const v = await openRef(), W = v.videoWidth, H = v.videoHeight;
+const snap = ([x, y, w, h], ow = 1920) => { const c = canvas(ow, Math.round(ow * (h * H) / (w * W))); c.getContext('2d').drawImage(v, x * W, y * H, w * W, h * H, 0, 0, c.width, c.height); return c; };
+window.REF = { ready: true,
+  async frame(t, r) { await v.at(t); return snap(r).toDataURL('image/jpeg', .93); },
+  async shots() { // a cut is a change far above the usual change
+    const st = .4, L = [], D = []; for (let t = 0; t < v.duration - .05; t += st) { await v.at(t); L.push(measure(v, 96, 54).L); } for (let i = 1; i < L.length; i++) D.push(diff(L[i], L[i - 1]));
+    const cuts = [0]; for (let i = 0; i < D.length; i++) if (D[i] > 3 && D[i] > 1.7 * Math.max(D[i - 1] ?? 0, D[i + 1] ?? 0) && (i + 1) * st - cuts.at(-1) > .5) {
+      let a = i * st, b = (i + 1) * st; await v.at(a); const A = measure(v, 96, 54).L; while (b - a > .02) { const m = (a + b) / 2; await v.at(m); if (diff(measure(v, 96, 54).L, A) > D[i] / 2) b = m; else a = m; } cuts.push(+b.toFixed(2)); }
+    cuts.push(+v.duration.toFixed(2)); const shots = cuts.slice(0, -1).map((a, i) => { const b = cuts[i + 1]; return { from: a, to: b, frames: [a + .05, (a + b) / 2, b - .08].map(x => +x.toFixed(2)) }; }); return { width: W, height: H, duration: v.duration, shots }; },
+  async sheet(n) { const k = Math.ceil(Math.sqrt(n)), w = Math.floor(1920 / k), h = Math.round(w * H / W), c = canvas(w * k, h * Math.ceil(n / k)), g = c.getContext('2d'); for (let i = 0; i < n; i++) { await v.at((i + .5) / n * v.duration); g.drawImage(v, i % k * w, (i / k | 0) * h, w, h); } return c.toDataURL('image/jpeg', .9); } };
+</script>

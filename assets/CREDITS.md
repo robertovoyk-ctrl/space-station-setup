@@ -1,0 +1,2 @@
+- earth_8k.jpg, earth_4k.jpg: NASA/Goddard Space Flight Center Scientific Visualization Studio, Blue Marble. Data courtesy of Reto Stockli (NASA/GSFC). Two 4096 px halves joined.
+- clouds_2k.jpg: NASA Goddard Space Flight Center, image by Reto Stockli, Blue Marble clouds (2002).
